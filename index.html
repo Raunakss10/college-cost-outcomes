@@ -7,59 +7,166 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <p class="kicker">DSC 106 Final Project · Prototype · Team McLane</p>
-  <h1>Does the Cost of College Translate into Better Outcomes?</h1>
-  <p class="byline">Dhruv Mittal, Raunak Saluja, Thalesh Gupta</p>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">DSC 106 Final Project · Team McLane</p>
+    <h1>Does the Cost of College Translate into Better Outcomes?</h1>
+    <p class="byline">Dhruv Mittal, Raunak Saluja, Thalesh Gupta</p>
+
+    <div class="tiles">
+      <div class="tile"><b>$92.9K</b><span>Stanford's listed price per year</span></div>
+      <div class="tile"><b>$12.3K</b><span>What the average Stanford student pays after aid</span></div>
+      <div class="tile accent"><b>$14.8K</b><span>What the average UCSD student pays after aid</span></div>
+    </div>
+
+    <p class="lede">A Stanford student pays less than a UCSD student. So what does college really cost you, and what do you get back? We plotted <b>1,682</b> four-year colleges from the U.S. Department of Education College Scorecard to find out.</p>
+    <p class="scroll-cue">Scroll to start ↓</p>
+  </div>
 </header>
 
-<main>
-<section class="hook">
-  <p>Stanford lists a price of <b>$92.9K</b> a year. Your average Stanford student pays <b>$12.3K</b>. A UCSD student pays <b>$14.8K</b>.</p>
-  <p>What does college cost you, and what do you get back? We plotted <b>1,682</b> four-year schools from the U.S. Department of Education College Scorecard to answer this.</p>
-</section>
-
-<section class="viz-section">
-  <h2>Cost vs. earnings 10 years after enrolling</h2>
-  <p class="instructions">Each dot is a school. Switch between the listed price and what students pay after aid. Filter by school type, or search for your school.</p>
-
-  <div class="controls">
-    <div class="toggle" role="group" aria-label="Cost measure">
-      <button id="btn-sticker" class="active" data-mode="sticker">Sticker price</button>
-      <button id="btn-net" data-mode="net">Net price (after aid)</button>
-    </div>
-    <div class="filters">
-      <label><input type="checkbox" value="Public" checked> <span class="sw pub"></span>Public</label>
-      <label><input type="checkbox" value="Private nonprofit" checked> <span class="sw pnp"></span>Private nonprofit</label>
-      <label><input type="checkbox" value="Private for-profit" checked> <span class="sw pfp"></span>For-profit</label>
-    </div>
-    <div class="search">
-      <input id="search" list="schools" placeholder="Find your school…" autocomplete="off">
-      <datalist id="schools"></datalist>
-      <button id="clear">Clear</button>
+<section class="scrolly" id="story">
+  <div class="graphic">
+    <p class="chart-title" id="story-title"></p>
+    <div id="story-chart" class="chart"></div>
+    <div class="legend">
+      <span><i class="sw pub"></i>Public</span>
+      <span><i class="sw pnp"></i>Private nonprofit</span>
+      <span><i class="sw pfp"></i>For-profit</span>
+      <span class="muted">One dot = one college</span>
     </div>
   </div>
 
-  <div id="chart"></div>
-  <div id="tooltip" class="tooltip" hidden></div>
-  <p id="readout" class="readout"></p>
+  <div class="steps">
+    <div class="step" data-step="0"><div class="card">
+      <p class="beat">The setup</p>
+      <p>Each dot is one of <b>1,682</b> four-year colleges. Left to right shows the <b>listed price</b> per year, including tuition, housing, and books. Bottom to top shows what graduates <b>earn 10 years</b> after they start.</p>
+      <p class="hint">Hover over any dot to see the school and its rankings.</p>
+    </div></div>
+
+    <div class="step" data-step="1"><div class="card">
+      <p class="beat">And</p>
+      <p>Pricier colleges do produce higher earners. The trend line climbs from left to right. Listed price and earnings correlate at <b>r = 0.52</b>.</p>
+      <p>So a $90K school looks like the safe bet.</p>
+    </div></div>
+
+    <div class="step" data-step="2"><div class="card">
+      <p class="beat but">But</p>
+      <p>Few students pay the listed price. Now the chart shows <b>net price</b>, the average cost after grants and scholarships.</p>
+      <p>Private colleges slide left. Stanford drops from <b>$92.9K</b> to <b>$12.3K</b>. The link between price and pay weakens to <b>r = 0.31</b>.</p>
+    </div></div>
+
+    <div class="step" data-step="3"><div class="card">
+      <p class="beat but">But</p>
+      <p>Public and private nonprofit graduates earn the same median pay: <b>$59.3K</b> and <b>$59.0K</b>.</p>
+      <p>Public students pay <b>$14.2K</b> a year after aid. Private nonprofit students pay <b>$23.4K</b>.</p>
+    </div></div>
+
+    <div class="step" data-step="4"><div class="card">
+      <p class="beat but">But</p>
+      <p>Some schools charge close to full price and pay back little. The ten worst deals in red are mostly <b>art, design, and music schools</b>.</p>
+      <p>Ringling College of Art and Design costs <b>$63.7K</b> a year after aid. Its graduates earn <b>$55.1K</b>.</p>
+    </div></div>
+
+    <div class="step" data-step="5"><div class="card">
+      <p class="beat therefore">Therefore</p>
+      <p>Measure value by <b>payback</b>: the years of earnings you need to cover four years of net price. Each gray line marks one payback time. The closer a school sits to the top left, the faster it pays off.</p>
+      <p>Princeton pays back in <b>2.8 months</b>. UCSD takes <b>7.4 months</b>. NYU takes <b>18.8 months</b>. Ringling takes <b>4.6 years</b>.</p>
+    </div></div>
+
+    <div class="step" data-step="6"><div class="card">
+      <p class="beat">Your turn</p>
+      <p>Where does your school land? Scroll down to search any college, zoom into the crowd, and compare up to three schools side by side.</p>
+    </div></div>
+  </div>
 </section>
 
-<section class="writeup">
-  <h2>Prototype writeup</h2>
+<section class="explore" id="explore">
+  <div class="wrap-wide">
+    <h2>Find your school</h2>
+    <p class="sub">Search a college or click any dot to add it to the comparison. Pinch or hold Ctrl/⌘ and scroll to zoom. Drag to pan.</p>
 
-  <h3>What have we done so far?</h3>
-  <p>We cleaned the College Scorecard file down to 1,682 schools. Each school awards mostly bachelor's degrees and reports both cost and earnings 10 years after entry. We kept nine columns: name, state, type, sticker cost, net price, earnings, debt, graduation rate, and enrollment. We built the main D3 scatterplot of cost against earnings, colored by school type. You switch between sticker price and net price, and the dots slide to the new position. You filter by school type with checkboxes. You search for your school, and the chart labels the dot and dims the rest. You hover over any dot to see cost, earnings, debt, graduation rate, and three ranks: value, cost, and earnings. Labels mark UCSD and Stanford so you see the gap between listed price and paid price.</p>
+    <div class="controls">
+      <div class="toggle" role="group" aria-label="Cost measure">
+        <button data-mode="sticker">Listed price</button>
+        <button data-mode="net" class="active">Net price after aid</button>
+      </div>
+      <div class="filters">
+        <label><input type="checkbox" value="Public" checked><i class="sw pub"></i>Public</label>
+        <label><input type="checkbox" value="Private nonprofit" checked><i class="sw pnp"></i>Private nonprofit</label>
+        <label><input type="checkbox" value="Private for-profit" checked><i class="sw pfp"></i>For-profit</label>
+        <label class="pb"><input type="checkbox" id="pb-toggle" checked>Payback lines</label>
+      </div>
+      <div class="search">
+        <input id="ex-search" list="schools" placeholder="Search a college…" autocomplete="off" aria-label="Search a college">
+        <datalist id="schools"></datalist>
+      </div>
+      <div class="zoom-btns">
+        <button id="zin" aria-label="Zoom in">+</button>
+        <button id="zout" aria-label="Zoom out">−</button>
+        <button id="zreset">Reset</button>
+      </div>
+    </div>
 
-  <h3>What will be the most challenging part to design, and why?</h3>
-  <p>The chart holds 1,682 dots, and most sit between $20K and $40K a year. Overlap hides schools in this range, so we plan to add zoom or a brush. The value metric needs work. Earnings divided by net price jumps past 100 for schools with a net price near $0, so CUNY Baruch ranks above MIT. We plan to test earnings minus four years of net price as a fairer measure. Linked charts for debt and graduation rate need to update with your selection, and we need clean state handling across views. We also need scroll steps to walk you through the and-but-therefore story with short text.</p>
+    <div id="explore-chart" class="chart"></div>
+
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Leaderboard</h3>
+          <div class="tabs" role="tablist">
+            <button data-board="best" class="active">Best value</button>
+            <button data-board="worst">Worst value</button>
+            <button data-board="earn">Top earnings</button>
+            <button data-board="cheap">Lowest net price</button>
+          </div>
+        </div>
+        <table class="board"><thead><tr><th>#</th><th>College</th><th>Net price</th><th>Earns</th><th>Payback</th></tr></thead><tbody></tbody></table>
+        <p class="note">Ranks cover 1,188 colleges with 1,000+ undergrads and a reported net price. Click a row to compare.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Compare</h3>
+          <button id="clear-pins" class="link">Clear all</button>
+        </div>
+        <div id="compare" class="compare"></div>
+      </div>
+    </div>
+  </div>
 </section>
-</main>
+
+<section class="takeaway">
+  <div class="wrap">
+    <p class="beat therefore">The takeaway</p>
+    <h2>The listed price tells you little. What you pay after aid, and how fast it pays you back, tell you a lot.</h2>
+    <ul class="facts">
+      <li><b>r = 0.52 → 0.31.</b> Price predicts earnings far less once you use the price students pay.</li>
+      <li><b>$59.3K vs. $59.0K.</b> Public and private nonprofit graduates earn the same, but public students pay $9K less a year.</li>
+      <li><b>2.8 months vs. 4.6 years.</b> Payback ranges from Princeton to Ringling, a 20× gap among schools with similar listed prices.</li>
+    </ul>
+    <p>The chart shows this in one motion. When you switch from listed price to net price, you see every college slide to what students pay. The payback lines turn value into a position you read straight off the chart: the closer to the top left, the better the deal.</p>
+  </div>
+</section>
+
+<section class="video">
+  <div class="wrap">
+    <h2>Demo video</h2>
+    <!-- Paste the YouTube video ID between the quotes, e.g. data-youtube-id="dQw4w9WgXcQ" -->
+    <div id="video" data-youtube-id=""></div>
+  </div>
+</section>
 
 <footer>
-  <p>Data: U.S. Department of Education, College Scorecard, Most Recent Institution-Level Data. Earnings are median earnings of students 10 years after entry. Net price is the average annual cost after grants and scholarships.</p>
+  <div class="wrap">
+    <h3>About the data</h3>
+    <p><b>Source:</b> U.S. Department of Education, College Scorecard, Most Recent Institution-Level Data. We kept the 1,682 colleges that mainly award bachelor's degrees and report both cost and earnings.</p>
+    <p><b>Listed price:</b> average annual cost of attendance (tuition, fees, housing, books). <b>Net price:</b> average annual cost after grants and scholarships for students receiving federal aid (in-state for public colleges). <b>Earnings:</b> median earnings of former students 10 years after they enrolled.</p>
+    <p><b>Payback</b> = 4 × net price ÷ earnings. It ignores taxes, interest, and living costs, so treat it as a comparison tool, not a budget. Ranks cover the 1,188 colleges with 1,000+ undergrads and a reported net price.</p>
+    <p class="muted">Built with D3.js · <a href="https://github.com/Raunakss10/college-cost-outcomes">GitHub repo</a></p>
+  </div>
 </footer>
 
+<div id="tooltip" class="tooltip" hidden></div>
 <script src="d3.min.js"></script>
 <script src="main.js"></script>
 </body>
