@@ -1,8 +1,28 @@
 (() => {
   // ---------- constants + formatting ----------
-  const COLORS = { "Public": "#2b6fb0", "Private nonprofit": "#e0702f", "Private for-profit": "#8f8f8f" };
+  const PALETTES = {
+    light: { "Public": "#2b6fb0", "Private nonprofit": "#e0702f", "Private for-profit": "#8f8f8f", red: "#c0392b" },
+    dark: { "Public": "#5b9bd5", "Private nonprofit": "#f08a4b", "Private for-profit": "#a3a3a3", red: "#e05a4a" }
+  };
+  const COLORS = { "Public": "", "Private nonprofit": "", "Private for-profit": "" };
+  let RED = "";
+  const charts = [];
+  function currentTheme() {
+    const set = document.documentElement.getAttribute("data-theme");
+    if (set === "light" || set === "dark") return set;
+    return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function applyPalette() {
+    const pal = PALETTES[currentTheme()];
+    Object.keys(COLORS).forEach(k => { COLORS[k] = pal[k]; });
+    RED = pal.red;
+    const dark = currentTheme() === "dark";
+    const lbl = document.querySelector("#theme-toggle span"), ic = document.querySelector("#theme-toggle .ic");
+    if (lbl) lbl.textContent = dark ? "Light mode" : "Dark mode";
+    if (ic) ic.textContent = dark ? "\u2600\uFE0E" : "\u263E\uFE0E";
+  }
+  applyPalette();
   const TYPE_LABEL = { "Public": "Public", "Private nonprofit": "Private nonprofit", "Private for-profit": "For-profit" };
-  const RED = "#c0392b";
   const fmtK = v => (v == null || isNaN(v)) ? "n/a" : "$" + d3.format(".1f")(v / 1000) + "K";
   const fmtPay = p => p == null ? "n/a" : p < 1 ? d3.format(".1f")(p * 12) + " mo" : d3.format(".1f")(p) + " yrs";
   const fmtPayLong = p => p == null ? "n/a" : p < 1 ? d3.format(".1f")(p * 12) + " months" : d3.format(".1f")(p) + " years";
@@ -78,7 +98,7 @@
       .attr("x", M.left).attr("y", M.top).attr("width", W - M.left - M.right).attr("height", H - M.top - M.bottom);
     defs.append("marker").attr("id", "arrow").attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5)
       .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto")
-      .append("path").attr("d", "M0,0L10,5L0,10z").attr("fill", "#1d1d1f");
+      .append("path").attr("class", "arrowhead").attr("d", "M0,0L10,5L0,10z");
 
     const x0 = d3.scaleLinear().domain([0, d3.max(data, d => d.sticker_cost) * 1.02]).nice().range([M.left, W - M.right]);
     const y0 = d3.scaleLinear().domain([0, d3.max(data, d => d.median_earnings_10yr) * 1.04]).nice().range([H - M.bottom, M.top]);
@@ -133,7 +153,7 @@
         .attr("cx", d => cost(d) != null ? x(cost(d)) : x(0))
         .attr("cy", d => y(d.median_earnings_10yr))
         .attr("r", d => pinned.has(d.name) ? 7 : (hl && hl.has(d.name) ? 5.2 : 3.4))
-        .attr("fill", d => hl && hl.has(d.name) && state.hlColor ? state.hlColor : COLORS[d.type])
+        .attr("fill", d => hl && hl.has(d.name) && state.hlColor ? (state.hlColor === "red" ? RED : state.hlColor) : COLORS[d.type])
         .attr("opacity", d => !visible(d) ? 0 : pinned.has(d.name) ? 1 : hl ? (hl.has(d.name) ? .95 : .07) : .6);
       dots.filter(d => (hl && hl.has(d.name)) || pinned.has(d.name)).raise();
 
@@ -181,17 +201,18 @@
       });
       const mg = gMed.selectAll("g.med").data(md, d => d.tp).join(enter => {
         const g = enter.append("g").attr("class", "med").attr("opacity", 0);
-        g.append("circle").attr("r", 9).attr("stroke", d => COLORS[d.tp]);
+        g.append("circle").attr("r", 9);
         const tx = g.append("text").attr("text-anchor", d => d.tp === "Public" ? "middle" : "start");
         tx.append("tspan").attr("class", "t"); tx.append("tspan").attr("class", "l2");
         return g;
       });
+      mg.select("circle").attr("stroke", d => COLORS[d.tp]);
       T(mg).attr("opacity", state.medians ? 1 : 0).attr("transform", d => `translate(${x(d.cx || 0)},${y(d.cy || 0)})`);
       mg.select("text").attr("x", d => d.tp === "Public" ? 0 : 16).attr("y", d => d.tp === "Public" ? -100 : -62);
       mg.select("tspan.t").attr("x", d => d.tp === "Public" ? 0 : 16).text(d => `${d.tp} median`);
       mg.select("tspan.l2").attr("x", d => d.tp === "Public" ? 0 : 16).attr("dy", 16)
         .text(d => `pays ${fmtK(d.cx)}/yr, earns ${fmtK(d.cy)}`);
-      mg.selectAll("line.lead").data(d => [d]).join("line").attr("class", "lead").attr("stroke", "#1d1d1f")
+      mg.selectAll("line.lead").data(d => [d]).join("line").attr("class", "lead")
         .attr("x1", d => d.tp === "Public" ? 0 : 6).attr("y1", -10).attr("x2", d => d.tp === "Public" ? 0 : 14).attr("y2", d => d.tp === "Public" ? -80 : -42);
 
       // text annotations (story notes + pinned schools)
@@ -227,13 +248,15 @@
       svg.call(zoom);
     }
 
-    return {
+    const api = {
       state, render,
       set(s, dur) { Object.assign(state, s); render(dur); },
       flash(name) { dots.classed("flash", d => d.name === name); if (name) dots.filter(d => d.name === name).raise(); },
       zoomBy(k) { if (zoom) svg.transition("zoom").duration(400).call(zoom.scaleBy, k); },
       zoomReset() { if (zoom) svg.transition("zoom").duration(500).call(zoom.transform, d3.zoomIdentity); }
     };
+    charts.push(api);
+    return api;
   }
 
   // ---------- load data ----------
@@ -269,7 +292,7 @@
       },
       { mode: "net", medians: true },
       {
-        mode: "net", highlight: worst10, hlColor: RED,
+        mode: "net", highlight: worst10, hlColor: "red",
         notes: [{ name: "Ringling College of Art and Design", text: "Ringling: pays $63.7K, earns $55.1K", dx: -14, dy: -30, anchor: "end" }]
       },
       {
@@ -374,6 +397,20 @@
 
     renderBoard();
     renderCompare();
+
+    // theme toggle
+    function rethemed() { applyPalette(); charts.forEach(c => c.render(0)); renderBoard(); renderCompare(); }
+    d3.select("#theme-toggle").on("click", () => {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      rethemed();
+    });
+    if (window.matchMedia) {
+      const mq = matchMedia("(prefers-color-scheme: dark)");
+      const onSys = () => { if (!document.documentElement.getAttribute("data-theme")) rethemed(); };
+      mq.addEventListener ? mq.addEventListener("change", onSys) : mq.addListener(onSys);
+    }
 
     // video embed
     const vid = document.getElementById("video");
