@@ -116,9 +116,9 @@
       .on("click", (e, d) => { if (opts.onClick) opts.onClick(d); });
 
     function render(dur = 800) {
-      const t = svg.transition().duration(dur).ease(d3.easeCubicInOut);
+      const t = dur ? svg.transition("render").duration(dur).ease(d3.easeCubicInOut) : null;
       const T = s => dur ? s.transition(t) : s;
-      if (!dur) svg.selectAll("*").interrupt();
+      if (!dur) svg.selectAll("*").interrupt("render");
 
       T(gX).call(d3.axisBottom(x).ticks(8).tickFormat(d => "$" + d / 1000 + "K"));
       T(gY).call(d3.axisLeft(y).ticks(8).tickFormat(d => "$" + d / 1000 + "K"));
@@ -231,8 +231,8 @@
       state, render,
       set(s, dur) { Object.assign(state, s); render(dur); },
       flash(name) { dots.classed("flash", d => d.name === name); if (name) dots.filter(d => d.name === name).raise(); },
-      zoomBy(k) { if (zoom) svg.transition().duration(400).call(zoom.scaleBy, k); },
-      zoomReset() { if (zoom) svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity); }
+      zoomBy(k) { if (zoom) svg.transition("zoom").duration(400).call(zoom.scaleBy, k); },
+      zoomReset() { if (zoom) svg.transition("zoom").duration(500).call(zoom.transform, d3.zoomIdentity); }
     };
   }
 
